@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start the deck in HTML</title>
+<style>
+/* =====================================================================
+   DECK ENGINE + DESIGN SYSTEM
+   Keep everything between here and "END ENGINE CSS" as it is.
+   To rebrand, change the variables in :root only.
+   ===================================================================== */
+:root{
+  --night:#0b0a1a; --ink:#100f22; --muted:#5f5a6c; --line:#e5def0;
+  --purple:#9966f5; --deep:#6c3fc4; --lav:#c9b3ff; --lavbg:#efe7fd;
+  --cream:#fbf9f5; --warm:#fff6f0; --coral:#e9784f; --teal:#2fa58c; --blue:#3f6df2;
+  --p-bg:#f1eafe; --p-ink:#5b32b4; --t-bg:#e2f5ee; --t-ink:#1d6a56; --c-bg:#fdece4; --c-ink:#a8461f;
+  --s1:var(--purple); --s2:var(--teal); --s3:var(--coral); --s4:var(--blue); --backup:var(--coral);
+  --font:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--night);overflow:hidden}
+body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* Board: fixed 1600x900, scaled to fit */
+.board{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;
+  transform:translate(-50%,-50%);overflow:hidden;background:var(--cream)}
+
+/* Scenes: stacked and cross-faded */
+.scene{position:absolute;inset:0;padding:64px 96px 60px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s linear .45s;overflow:hidden}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s var(--ease),visibility 0s}
+.scene>*{position:relative;z-index:1}
+.notes{display:none}
+
+/* Backgrounds */
+.scene.light{background:var(--cream)}
+.scene.white{background:#fff}
+.scene.warm{background:var(--warm)}
+.scene.dark,.scene.violet{background:var(--night);color:#fff}
+.scene.violet{background:linear-gradient(160deg,#1a1538,#251a4f)}
+.scene.dark::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 30% 40%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 30% 40%,#000 10%,transparent 70%)}
+.scene.dark::after,.scene.violet::after{content:"";position:absolute;z-index:0;pointer-events:none;width:900px;height:900px;right:-300px;top:-260px;
+  background:radial-gradient(circle,rgba(153,102,245,.38),transparent 62%)}
+.scene.violet::after{background:radial-gradient(circle,rgba(233,120,79,.22),transparent 60%);left:-300px;right:auto;top:auto;bottom:-420px}
+
+/* Type */
+.kicker{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+.dark .kicker,.violet .kicker{color:rgba(255,255,255,.62)}
+.sec{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:700;letter-spacing:0;color:#fff;background:var(--s1)}
+.sec.s2{background:var(--s2)}.sec.s3{background:var(--s3)}.sec.s4{background:var(--s4)}.sec.bk{background:var(--backup)}
+.title{font-size:64px;font-weight:500;letter-spacing:-.045em;line-height:1.02;text-wrap:balance;max-width:1240px}
+.title.xl{font-size:96px;max-width:1300px}
+.hl{color:var(--deep)}
+.dark .hl,.violet .hl{background:linear-gradient(90deg,#d9c8ff,#b08cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:24px;line-height:1.4;color:var(--muted);max-width:66ch;margin-top:22px;text-wrap:pretty}
+.dark .lead,.violet .lead{color:rgba(255,255,255,.72)}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:36px;min-height:0}
+.small{font-size:16px;line-height:1.45}
+.foot{font-size:13px;color:var(--muted);margin-top:auto;padding-top:16px}
+.dark .foot,.violet .foot{color:rgba(255,255,255,.5)}
+.ph{background:#fff3b0;color:#5a4500;border-radius:6px;padding:0 6px;font-weight:600}
+.dark .ph,.violet .ph{background:rgba(255,230,120,.2);color:#ffe78a}
+
+/* Layout helpers */
+.row{display:flex;gap:22px}
+.grid{display:grid;gap:22px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.center{align-items:center}
+
+/* Cards */
+.card{background:#fff;border-radius:24px;padding:30px;box-shadow:0 0 0 1px #ece6f6,0 24px 60px -28px rgba(40,20,90,.25)}
+.glass{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:30px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);color:#fff}
+.card h3,.glass h3{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-bottom:10px}
+.card p,.glass p{font-size:18px;line-height:1.45;color:var(--muted)}
+.glass p{color:rgba(255,255,255,.72)}
+
+/* Pills and tags */
+.tag{display:inline-block;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--p-bg);color:var(--p-ink)}
+.tag.teal{background:var(--t-bg);color:var(--t-ink)}.tag.coral{background:var(--c-bg);color:var(--c-ink)}
+.glass .tag{background:rgba(255,255,255,.1);color:#fff}
+
+/* Chat / question bubble */
+.bubble{background:#fff;color:var(--ink);border-radius:26px 26px 26px 8px;padding:24px 28px;font-size:26px;line-height:1.3;letter-spacing:-.01em;max-width:760px;box-shadow:0 24px 60px -28px rgba(0,0,0,.45)}
+.bubble .lbl{display:block;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.bubble.me{border-radius:26px 26px 8px 26px;background:var(--purple);color:#fff;margin-left:auto}
+.bubble.me .lbl{color:rgba(255,255,255,.75)}
+
+/* Stat card */
+.stat .num{font-size:104px;font-weight:500;letter-spacing:-.06em;line-height:.95}
+.stat .num small{font-size:.45em;letter-spacing:-.02em}
+.stat .lbl{font-size:20px;color:var(--muted);margin-top:12px;line-height:1.35}
+.glass.stat .lbl{color:rgba(255,255,255,.72)}
+.stat .src{font-size:13px;color:var(--muted);margin-top:14px;opacity:.85}
+.glass.stat .src{color:rgba(255,255,255,.5)}
+
+/* Numbered circle and icon badge */
+.num-c{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:19px;color:#fff;background:var(--s1);flex:none}
+.num-c.s2{background:var(--s2)}.num-c.s3{background:var(--s3)}.num-c.s4{background:var(--s4)}
+.badge{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--p-bg);color:var(--p-ink);flex:none}
+.badge.teal{background:var(--t-bg);color:var(--t-ink)}.badge.coral{background:var(--c-bg);color:var(--c-ink)}
+.badge svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.glass .badge{background:rgba(255,255,255,.1);color:#fff}
+
+/* Agenda */
+.agenda{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.agenda .item{border-top:2px solid rgba(255,255,255,.18);padding-top:20px}
+.agenda .item b{display:block;font-size:22px;font-weight:600;margin-top:14px;letter-spacing:-.01em}
+.agenda .item span{display:block;font-size:16px;color:rgba(255,255,255,.6);margin-top:6px;line-height:1.4}
+
+/* Persona cards */
+.persona{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px #ece6f6,0 24px 60px -28px rgba(40,20,90,.25);display:flex;flex-direction:column}
+.persona .band{background:var(--lavbg);padding:22px 26px;display:flex;align-items:center;gap:16px}
+.persona .band.teal{background:var(--t-bg)}.persona .band.coral{background:var(--c-bg)}
+.persona .avatar{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;color:var(--p-ink);font-weight:700;font-size:20px}
+.persona .avatar img{width:100%;height:100%;object-fit:cover}
+.persona .role{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.persona .role small{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:2px}
+.persona .blocks{padding:20px;display:flex;flex-direction:column;gap:0;flex:1}
+.persona .blk{border-radius:16px;padding:16px 18px;font-size:17px;line-height:1.4}
+.persona .blk .tag{margin-bottom:8px;padding:4px 10px;font-size:13px}
+.persona .blk.challenge{background:var(--c-bg)}.persona .blk.after{background:var(--t-bg)}
+.persona .join{width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #ece6f6;margin:-8px auto;position:relative;z-index:2;display:grid;place-items:center;font-size:13px;color:var(--muted)}
+
+/* Timeline */
+.timeline{position:relative;display:grid;gap:22px;padding-top:34px}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:56px;height:2px;background:var(--line)}
+.dark .timeline::before,.violet .timeline::before{background:rgba(255,255,255,.18)}
+.timeline .t{position:relative}
+.timeline .t .num-c{margin-bottom:18px}
+.timeline .t h3{font-size:24px;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}
+.timeline .t p{font-size:17px;line-height:1.45;color:var(--muted)}
+.dark .timeline .t p,.violet .timeline .t p{color:rgba(255,255,255,.7)}
+.chip{display:inline-block;margin-top:12px;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;background:var(--lavbg);color:var(--p-ink)}
+.dark .chip,.violet .chip{background:rgba(255,255,255,.1);color:#fff}
+
+/* Comparison grid */
+.compare{display:grid;grid-template-columns:220px 1fr 1fr;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #ece6f6,0 24px 60px -28px rgba(40,20,90,.25)}
+.compare>div{padding:18px 24px;font-size:19px;line-height:1.35;border-top:1px solid #f0ebf7}
+.compare .h{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border-top:0;padding-top:22px;color:var(--muted)}
+.compare .h.good{color:var(--t-ink);background:var(--t-bg)}
+.compare .k{font-weight:600;color:var(--ink)}
+.compare .good{background:#f6fcf9}
+.compare .bad{color:var(--muted)}
+
+/* Dot grid: one dot = one unit */
+.dots{display:grid;grid-template-columns:repeat(20,18px);gap:9px}
+.dots i{width:18px;height:18px;border-radius:50%;background:var(--line);display:block}
+.dots i.on{background:var(--purple)}
+.dark .dots i{background:rgba(255,255,255,.14)}.dark .dots i.on{background:var(--lav)}
+
+/* Before / after bars */
+.bars{display:flex;flex-direction:column;gap:18px}
+.bar{display:grid;grid-template-columns:160px 1fr;align-items:center;gap:18px;font-size:18px}
+.bar .track{height:40px;border-radius:12px;background:#f1edf7;overflow:hidden}
+.bar .fill{height:100%;border-radius:12px;background:var(--coral);display:flex;align-items:center;justify-content:flex-end;padding-right:14px;color:#fff;font-weight:700;font-size:16px}
+.bar.after .fill{background:var(--teal)}
+
+/* Funnel */
+.funnel{display:flex;flex-direction:column;align-items:center;gap:10px}
+.funnel .lvl{border-radius:16px;padding:18px 24px;color:#fff;font-size:20px;font-weight:600;text-align:center;background:var(--purple)}
+.funnel .lvl:nth-child(2){background:var(--deep)}.funnel .lvl:nth-child(3){background:#4b2a91}.funnel .lvl:nth-child(4){background:#2e1a5c}
+
+/* Logo wall */
+.logos{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.logos .tile{height:96px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #ece6f6;display:grid;place-items:center;padding:18px;font-weight:700;color:var(--muted)}
+.logos .tile img,.logos .tile svg{max-width:100%;max-height:48px;object-fit:contain}
+
+/* Rounded media */
+.media{border-radius:24px;overflow:hidden;position:relative}
+.media img{display:block;width:100%;height:100%;object-fit:cover}
+.media .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 24px;color:#fff;background:linear-gradient(transparent,rgba(11,10,26,.85))}
+
+/* Rise-in animation: add class "rise" and style="--d:.1s" for stagger */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.scene.active .rise{animation:rise .7s var(--ease) both;animation-delay:var(--d,0s)}
+
+/* Builds: data-step="1..n" appear one per click */
+.scene [data-step]{opacity:0;transform:translateY(22px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.scene [data-step].on,body.all .scene [data-step]{opacity:1;transform:none}
+
+/* Navigation bar */
+.navbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;
+  padding:8px 10px;border-radius:999px;background:rgba(16,15,34,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.12);transition:opacity .4s var(--ease),transform .4s var(--ease);font-family:var(--font)}
+.navbar.idle{opacity:0;transform:translateX(-50%) translateY(16px);pointer-events:none}
+.navbar button{all:unset;cursor:pointer;color:rgba(255,255,255,.75);font-size:13px;font-weight:600;border-radius:999px;display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px}
+.navbar button:hover{background:rgba(255,255,255,.1);color:#fff}
+.navbar button:focus-visible{outline:2px solid var(--lav);outline-offset:1px}
+.navbar .dot{min-width:28px;padding:0}
+.navbar .dot.cur{background:var(--purple);color:#fff}
+.navbar .dot.bk{color:#f5b59c}.navbar .dot.bk.cur{background:var(--backup);color:#fff}
+.navbar .sep{width:1px;height:18px;background:rgba(255,255,255,.18);margin:0 4px}
+.navbar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Speaker notes panel */
+.notes-panel{position:fixed;top:0;right:0;bottom:0;width:380px;z-index:60;background:#fff;color:var(--ink);padding:28px 28px 90px;overflow:auto;
+  box-shadow:-20px 0 60px rgba(0,0,0,.35);transform:translateX(100%);transition:transform .35s var(--ease);font-size:17px;line-height:1.55}
+.notes-panel.open{transform:none}
+.notes-panel h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.notes-panel p{margin-bottom:12px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Print / export: one slide per page, every build visible */
+@page{size:1600px 900px;margin:0}
+@media print{
+  html,body{background:#fff;overflow:visible;height:auto}
+  .board{position:static;transform:none!important;height:auto;overflow:visible}
+  .scene{position:relative;height:900px;opacity:1!important;visibility:visible!important;break-after:page;page-break-after:always}
+  .scene [data-step]{opacity:1!important;transform:none!important}
+  .scene .rise{animation:none!important}
+  .navbar,.notes-panel{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* END ENGINE CSS. Put deck-specific CSS below this line. */
+</style>
+</head>
+<body>
+<main class="board" id="board">
+
+<!-- =====================================================================
+     SCENES
+     Replace everything between SCENES and END SCENES with your deck.
+     Each scene: <section class="scene [dark|violet|light|white|warm]" data-label="Short label">
+     Add data-backup to backup slides. Put speaker notes in <div class="notes">.
+     ===================================================================== -->
+
+<!-- 1 · Opening with agenda -->
+<section class="scene dark" data-label="Opening">
+  <div class="kicker rise">Playbook · HTML-first decks</div>
+  <h1 class="title xl rise" style="--d:.08s">Start the deck in HTML. <span class="hl">Convert it last.</span></h1>
+  <p class="lead rise" style="--d:.16s">A simple way to get AI-built slides that look designed, not generated.</p>
+  <div class="body" style="justify-content:flex-end">
+    <div class="agenda">
+      <div class="item rise" style="--d:.24s"><span class="sec">1</span><b>The problem</b><span>Why AI slides look slightly off</span></div>
+      <div class="item rise" style="--d:.30s"><span class="sec s2">2</span><b>The turn</b><span>Let the browser do the layout</span></div>
+      <div class="item rise" style="--d:.36s"><span class="sec s3">3</span><b>How it works</b><span>Brief, build, check, present</span></div>
+      <div class="item rise" style="--d:.42s"><span class="sec s4">4</span><b>Takeaways</b><span>What to try on your next deck</span></div>
+    </div>
+  </div>
+  <div class="notes"><p>Open with the promise: better-looking AI decks with one change to the workflow.</p><p>Walk through the four sections quickly.</p></div>
+</section>
+
+<!-- 2 · Problem: chat bubbles -->
+<section class="scene light" data-label="The problem">
+  <div class="kicker rise"><span class="sec">1</span>The problem</div>
+  <h2 class="title rise" style="--d:.08s">AI slides look <span class="hl">almost right.</span> That is the problem.</h2>
+  <div class="body">
+    <div class="row center" style="gap:48px">
+      <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+        <div class="bubble rise" style="--d:.16s"><span class="lbl">You</span>Make me a 10-slide deck on our new launch.</div>
+        <div class="bubble me rise" style="--d:.28s;max-width:620px"><span class="lbl">Five minutes later</span>Headlines spill out of boxes. Cards don't line up. Every slide needs a nudge.</div>
+      </div>
+      <div class="card rise" style="--d:.36s;width:460px">
+        <span class="tag coral">Why it happens</span>
+        <h3 style="margin-top:14px">Slides make AI place every box by hand</h3>
+        <p>Each text box needs an exact position and size, and the AI can't see the result. Nothing reflows when a line runs long.</p>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><p>Most people blame the model. The format is the bigger issue.</p></div>
+</section>
+
+<!-- 3 · The turn: comparison with builds -->
+<section class="scene warm" data-label="The turn">
+  <div class="kicker rise"><span class="sec s2">2</span>The turn</div>
+  <h2 class="title rise" style="--d:.08s">Let the browser do the layout. <span class="hl">Let AI do the thinking.</span></h2>
+  <div class="body">
+    <div class="compare rise" style="--d:.16s">
+      <div class="h"></div><div class="h">Native slides</div><div class="h good">HTML first</div>
+      <div class="k" data-step="1">Fluency</div><div class="bad" data-step="1">A closed file format the AI writes through a translation layer</div><div class="good" data-step="1">AI has learned from millions of web pages, so HTML and CSS come naturally</div>
+      <div class="k" data-step="2">Layout</div><div class="bad" data-step="2">Every box positioned by hand, without seeing it</div><div class="good" data-step="2">The browser wraps, spaces and aligns everything</div>
+      <div class="k" data-step="3">Checking</div><div class="bad" data-step="3">Problems show up when you open the file</div><div class="good" data-step="3">Render it, look at it, fix it, in one loop</div>
+    </div>
+  </div>
+  <div class="notes"><p>Click three times to build each row.</p></div>
+</section>
+
+<!-- 4 · How it works: timeline -->
+<section class="scene dark" data-label="How it works">
+  <div class="kicker rise"><span class="sec s3">3</span>How it works</div>
+  <h2 class="title rise" style="--d:.08s">Four steps. <span class="hl">One file.</span></h2>
+  <div class="body">
+    <div class="timeline g4">
+      <div class="t rise" style="--d:.16s"><div class="num-c">1</div><h3>Brief it</h3><p>Audience, goal, length, brand and your real content. Facts you don't supply become placeholders.</p></div>
+      <div class="t rise" style="--d:.24s"><div class="num-c s2">2</div><h3>Write the titles</h3><p>One message per slide. Read the titles alone: they should tell the story.</p></div>
+      <div class="t rise" style="--d:.32s"><div class="num-c s3">3</div><h3>Build in HTML</h3><p>One self-contained file with builds, notes and a nav bar. No libraries.</p></div>
+      <div class="t rise" style="--d:.40s"><div class="num-c s4">4</div><h3>Check and present</h3><p>Look at every slide at 1600&times;900. Present from the browser, or convert to slides.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Who it's for: persona cards -->
+<section class="scene white" data-label="Who it's for">
+  <div class="kicker rise"><span class="sec s3">3</span>Who it's for</div>
+  <h2 class="title rise" style="--d:.08s">Anyone who tells the story <span class="hl">but doesn't design the slides.</span></h2>
+  <div class="body">
+    <div class="grid g3">
+      <div class="persona rise" style="--d:.16s"><div class="band"><div class="avatar">PM</div><div class="role">Product marketer<small>Launches and pitch decks</small></div></div>
+        <div class="blocks"><div class="blk challenge"><span class="tag coral">Challenge</span><br>Strong narrative, no designer on call.</div><div class="join">&darr;</div><div class="blk after"><span class="tag teal">After</span><br>A polished first version the same day.</div></div></div>
+      <div class="persona rise" style="--d:.24s"><div class="band teal"><div class="avatar" style="color:var(--t-ink)">EN</div><div class="role">Enablement lead<small>Training and onboarding</small></div></div>
+        <div class="blocks"><div class="blk challenge"><span class="tag coral">Challenge</span><br>Dense content that needs to build step by step.</div><div class="join">&darr;</div><div class="blk after"><span class="tag teal">After</span><br>Click-by-click builds and speaker notes built in.</div></div></div>
+      <div class="persona rise" style="--d:.32s"><div class="band coral"><div class="avatar" style="color:var(--c-ink)">FO</div><div class="role">Founder<small>Board and investor updates</small></div></div>
+        <div class="blocks"><div class="blk challenge"><span class="tag coral">Challenge</span><br>Needs to look credible without hours of formatting.</div><div class="join">&darr;</div><div class="blk after"><span class="tag teal">After</span><br>One link to share, and a PDF when someone asks.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Takeaways -->
+<section class="scene violet" data-label="Takeaways">
+  <div class="kicker rise"><span class="sec s4">4</span>Takeaways</div>
+  <h2 class="title rise" style="--d:.08s">Write the story first. <span class="hl">Format it last.</span></h2>
+  <div class="body">
+    <div class="grid g3">
+      <div class="glass rise" style="--d:.16s"><div class="badge"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><h3 style="margin-top:18px">Titles are the message</h3><p>If someone reads only the titles, they get the whole argument.</p></div>
+      <div class="glass rise" style="--d:.24s"><div class="badge"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></div><h3 style="margin-top:18px">HTML for the build</h3><p>The browser handles layout, so the AI can focus on the story and the visuals.</p></div>
+      <div class="glass rise" style="--d:.32s"><div class="badge"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><h3 style="margin-top:18px">Convert when needed</h3><p>Present from the browser. Export a PDF or convert to slides only when someone needs to edit it.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Backup: controls -->
+<section class="scene light" data-label="Controls" data-backup>
+  <div class="kicker rise"><span class="sec bk">B</span>Backup · Presenting</div>
+  <h2 class="title rise" style="--d:.08s">Everything runs from <span class="hl">the keyboard.</span></h2>
+  <div class="body">
+    <div class="grid g4 small">
+      <div class="card rise" style="--d:.12s"><span class="tag">Next</span><p style="margin-top:12px">Click, &rarr; or Space builds the next step, then moves to the next slide.</p></div>
+      <div class="card rise" style="--d:.18s"><span class="tag">Back and jump</span><p style="margin-top:12px">&larr; goes back. Keys 1&ndash;9 and 0 jump to slides 1&ndash;10. Add #5 to the link to open slide 5.</p></div>
+      <div class="card rise" style="--d:.24s"><span class="tag teal">Show all</span><p style="margin-top:12px">A reveals every build on the slide. F toggles full screen. N opens speaker notes.</p></div>
+      <div class="card rise" style="--d:.30s"><span class="tag coral">Export</span><p style="margin-top:12px">Print to PDF for one slide per page, with every build visible.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- END SCENES -->
+</main>
+
+<aside class="notes-panel" id="notesPanel" aria-label="Speaker notes"><h4>Speaker notes</h4><div id="notesBody"></div></aside>
+<nav class="navbar" id="navbar" aria-label="Slide navigation"></nav>
+
+<script>
+/* DECK ENGINE. Keep as it is. */
+(() => {
+  const W = 1600, H = 900;
+  const board = document.getElementById('board');
+  const scenes = [...board.querySelectorAll('.scene')];
+  const nav = document.getElementById('navbar');
+  const panel = document.getElementById('notesPanel');
+  const notesBody = document.getElementById('notesBody');
+  let cur = 0, step = 0, idleTimer;
+
+  // Per-scene build count and accessible labels
+  scenes.forEach((s, i) => {
+    s.steps = Math.max(0, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+    const t = s.querySelector('.title');
+    s.setAttribute('role', 'group');
+    s.setAttribute('aria-roledescription', 'slide');
+    if (!s.hasAttribute('aria-label')) s.setAttribute('aria-label', `Slide ${i + 1}: ${t ? t.textContent.trim() : s.dataset.label || ''}`);
+  });
+
+  function fit() {
+    const k = Math.min(innerWidth / W, innerHeight / H);
+    board.style.transform = `translate(-50%,-50%) scale(${k})`;
+  }
+
+  function applySteps() {
+    const s = scenes[cur];
+    s.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= step));
+  }
+
+  function go(i, st = 0) {
+    i = Math.max(0, Math.min(scenes.length - 1, i));
+    scenes.forEach((s, n) => {
+      const on = n === i;
+      s.classList.toggle('active', on);
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (on) s.removeAttribute('inert'); else s.setAttribute('inert', '');
+    });
+    cur = i; step = Math.max(0, Math.min(st, scenes[i].steps));
+    applySteps(); renderNav(); renderNotes();
+    const h = '#' + (i + 1);
+    if (location.hash !== h) history.replaceState(null, '', h);
+  }
+
+  function next() {
+    if (!document.body.classList.contains('all') && step < scenes[cur].steps) { step++; applySteps(); }
+    else if (cur < scenes.length - 1) go(cur + 1, 0);
+  }
+  function prev() {
+    if (!document.body.classList.contains('all') && step > 0) { step--; applySteps(); }
+    else if (cur > 0) go(cur - 1, scenes[cur - 1].steps);
+  }
+
+  const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  function renderNav() {
+    nav.innerHTML = '';
+    const btn = (html, label, fn, cls = '') => {
+      const b = document.createElement('button');
+      b.innerHTML = html; b.title = label; b.setAttribute('aria-label', label);
+      if (cls) b.className = cls;
+      b.addEventListener('click', e => { e.stopPropagation(); fn(); });
+      nav.appendChild(b); return b;
+    };
+    btn(icon('M15 18l-6-6 6-6'), 'Previous', prev);
+    scenes.forEach((s, i) => {
+      const bk = s.hasAttribute('data-backup');
+      const b = btn(String(i + 1), `${i + 1}. ${s.dataset.label || ''}${bk ? ' (backup)' : ''}`, () => go(i), 'dot' + (bk ? ' bk' : '') + (i === cur ? ' cur' : ''));
+      if (i === cur) b.setAttribute('aria-current', 'step');
+    });
+    btn(icon('M9 18l6-6-6-6'), 'Next', next);
+    const sep = document.createElement('span'); sep.className = 'sep'; nav.appendChild(sep);
+    btn('Notes', 'Speaker notes (N)', toggleNotes);
+    btn(icon('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'), 'Full screen (F)', toggleFs);
+  }
+
+  function renderNotes() {
+    const n = scenes[cur].querySelector('.notes');
+    notesBody.innerHTML = n ? n.innerHTML : '<p style="color:#5f5a6c">No notes for this slide.</p>';
+  }
+  function toggleNotes() { panel.classList.toggle('open'); }
+  function toggleFs() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  }
+
+  function wake() {
+    nav.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { if (!nav.matches(':hover')) nav.classList.add('idle'); }, 2800);
+  }
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
+    else if (/^[0-9]$/.test(k)) go(k === '0' ? 9 : +k - 1);
+    else if (k === 'a' || k === 'A') { document.body.classList.toggle('all'); applySteps(); }
+    else if (k === 'f' || k === 'F') toggleFs();
+    else if (k === 'n' || k === 'N') toggleNotes();
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(scenes.length - 1);
+  });
+
+  board.addEventListener('click', e => {
+    if (e.target.closest('a,button,input,select,textarea,summary')) return;
+    next();
+  });
+
+  let tx = null, ty = null;
+  addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; wake(); }, { passive: true });
+  addEventListener('touchend', e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? next() : prev(); }
+    tx = ty = null;
+  }, { passive: true });
+
+  addEventListener('mousemove', wake);
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10); if (n && n - 1 !== cur) go(n - 1); });
+
+  fit();
+  const start = parseInt(location.hash.slice(1), 10);
+  go(start ? start - 1 : 0);
+  wake();
+})();
+</script>
+</body>
+</html>
