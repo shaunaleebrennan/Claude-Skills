@@ -19,7 +19,8 @@ If you're running on a small, fast model, tell the user once that a larger model
 | File | Use it for |
 |---|---|
 | `assets/deck-template.html` | The starting file. It holds the deck engine (scaling, transitions, builds, nav bar, notes, deep links, print mode) and the design system, plus seven sample slides. Copy it and replace the sample slides. |
-| `references/components.md` | Markup for every visual device: stat cards, chat bubbles, comparison grids, timelines, persona cards, dot grids, bars, funnels, logo walls. Read it before writing slides. |
+| `references/components.md` | Markup for every visual device, from stat cards and timelines to product frames, flows, diagrams, charts and matrices. Read it before writing slides. |
+| `assets/examples.html` | A gallery of seven working example slides, one hero visual each, with lorem ipsum content. Copy a scene from it as the starting point for a slide. |
 | `references/design-system.md` | The default palette, type scale and backgrounds. |
 | `assets/style-presets.css` | Three ready-made styles (Midnight, Editorial, Daylight) for when there's no brand. |
 | `brand/brand.md` | The company's brand profile (colours, fonts, logo, tone). Used on every deck once its `status` is `custom`. |
@@ -120,7 +121,10 @@ Every animation shows its final state under reduced motion and in print, so noth
 ### Design bar
 
 Aim for a deck that looks designed, not templated:
-- **One focal point per slide**, with big contrasts in scale: a 104px number next to 18px text, or a 96px opening title.
+- **Every slide gets a hero visual covering roughly half of it**: a product frame, a flow, a diagram, a chart, a matrix, a giant number. Text cards support the hero; they aren't the hero. A slide made only of text boxes is unfinished. Start from the matching slide in `assets/examples.html`.
+- **Show the product wherever the story is about the product.** If there's no screenshot, use a frame with the placeholder UI and keep its "Your screenshot here" tag, so the audience can picture the screen and the user knows what to replace.
+- **Build depth**: tilt frames, overlap a phone on a browser, fan stacked cards, put a halo behind the focal object.
+- **One focal point per slide**, with big contrasts in scale: a 250px number next to 24px text, a full-screen statement, or a 96px opening title.
 - **Vary the layouts.** Don't use the same three-card grid more than twice in a row. Mix stat rows, a visual beside text, full-width comparisons, timelines and bubbles.
 - **Leave generous space.** If a slide feels full, split it into two slides or move detail into the speaker notes.
 - **Alternate dark and light backgrounds**, and use the violet background once or twice for turning points and takeaways.
@@ -161,7 +165,7 @@ Tell the user which kind of check you did. Don't say you reviewed the slides vis
 
 In Claude.ai, publish the file as an artifact. Elsewhere, save the `.html` file and share it. Then give the user, briefly:
 - assumptions you made
-- placeholders they need to fill in
+- placeholders they need to fill in, including every "Your screenshot here" product frame
 - any claim you couldn't source
 - if the brand came from files or a connected tool, the filled-in brand profile in the `brand/brand.md` format, so they can save it into their copy of the skill and skip the uploads next time
 - one line on controls: click, → or Space to advance, ← to go back, 1–9 and 0 to jump, A shows every build, F goes full screen, N opens notes, and Print saves a PDF with one slide per page.
