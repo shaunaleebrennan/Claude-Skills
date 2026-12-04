@@ -8,7 +8,11 @@ Skills and prompts I use for product marketing work with Claude. Free to use and
 
 So I build decks in HTML first. You get one self-contained file with click-by-click builds, speaker notes, a nav bar, deep links and clean PDF export, and you can present it straight from the browser.
 
-**Demo:** [`html-slide-deck/assets/deck-template.html`](html-slide-deck/assets/deck-template.html). Download it and open it in a browser. Use → to step through, A to show everything, N for notes.
+**See what it can do:**
+- [`examples.html`](html-slide-deck/assets/examples.html): seven example slides with lorem ipsum, one visual type each. They cover a giant number, product screens with callouts, a process flow, hub and spoke, a line chart with rings, a 2x2 matrix, and a split panel with stacked cards.
+- [`deck-template.html`](html-slide-deck/assets/deck-template.html): the starting deck the skill builds from.
+
+Download either one and open it in a browser. Use → to step through, A to show everything and N for notes. Where you'd show your product and don't have a screenshot yet, the deck uses a realistic placeholder screen tagged "Your screenshot here".
 
 ### Pick what fits
 
@@ -66,6 +70,7 @@ html-slide-deck/
 ├── SKILL.md                    workflow: brief → titles → build → check → deliver
 ├── assets/deck-template.html   deck engine, design system and sample slides
 ├── assets/style-presets.css    Midnight, Editorial and Daylight styles
+├── assets/examples.html        gallery of example slides, one visual type each
 ├── references/components.md    stat cards, timelines, comparison grids, personas…
 ├── references/design-system.md default palette and type
 ├── references/brand-import.md  using brand files and connected design systems

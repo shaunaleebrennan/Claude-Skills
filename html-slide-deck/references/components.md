@@ -190,3 +190,87 @@ Images are never stretched (they use `object-fit:cover`). Text on an image alway
 <span class="ph">[QUOTE: customer, role]</span>
 <span class="ph">[LOGO: company]</span>
 ```
+
+---
+
+# Hero visuals
+
+Every slide should have one hero visual covering roughly half the slide. **`assets/examples.html` has a working slide for each of these.** The fastest way to use one is to copy that scene and change its content.
+
+| Example slide | Use it for |
+|---|---|
+| 1 · Giant number and statement | The one fact the room should remember |
+| 2 · Product screens with callouts | Showing the product, with features pointed out |
+| 3 · Process flow | Steps, journeys, how it works |
+| 4 · Hub and spoke | A platform and what connects to it, a team and its partners |
+| 5 · Line chart and rings | Trends over time, shares and percentages |
+| 6 · 2x2 positioning | Competitive or market positioning |
+| 7 · Split panel and stacked cards | Product beside proof, such as quotes or case studies |
+
+## Layouts
+
+```html
+<section class="scene light has-hero">   <!-- text on the left 40%, visual on the right -->
+  …kicker, title, lead, body…
+  <div class="hero">…visual…</div>
+</section>
+
+<section class="scene light has-panel">  <!-- full-height colour panel on the right 46% -->
+  …kicker, title, body…
+  <div class="panel">…visual…</div>       <!-- add class="panel brand" for the primary colour -->
+</section>
+```
+
+Add `halo` to any visual to put a soft glow behind it.
+
+## Big type
+
+```html
+<h2 class="title statement">A full-screen sentence.</h2>
+<div class="mega"><span class="count">87</span><small>%</small></div>
+```
+
+## Product frames and placeholder UI
+
+Use a browser frame (`.frame` with a `.bar`) or a phone (`.frame.phone`) wherever the deck shows the product. **If the user hasn't given a screenshot, keep the placeholder UI and its "Your screenshot here" tag** (a dashboard inside `.ui`, a feed or chat inside `.app`). It shows the audience what kind of screen goes there, and it's easy to spot and replace. List every one in the placeholders you report at the end.
+
+With a screenshot, replace the placeholder with the image and remove the tag:
+
+```html
+<div class="screen"><img src="data:image/png;base64,…" alt="What the screen shows"></div>
+```
+
+- **Tilt for depth:** `tilt-l` or `tilt-r` on the frame. **Gentle hover:** `float`.
+- **Overlap a phone on a browser** for a multi-device story.
+- **Callouts** point at features: `<div class="callout s2" style="left:200px;top:540px;--d:1s"><span class="pin">2</span>Short label</div>`. They pop in after the frames, in order of `--d`. Use three at most, each one to four words.
+
+## Process flow
+
+`.flow` alternates `.node` and `.conn` children. The nodes rise in left to right and the connectors draw between them. Add `key` to the node that matters most.
+
+## SVG diagrams that draw themselves
+
+Give a path `class="draw" pathLength="1"` and it draws itself when the slide opens. Give a group `class="svgpop"` and it pops in. Stagger both with `style="--d:.5s"`. Set the SVG's width and height equal to its viewBox, so text isn't stretched. Example 4 shows the full pattern.
+
+## Line chart
+
+Example 5 shows the pattern: grid lines with class `gl`, the main series `ln1 draw`, a comparison series `ln2 draw`, an area with `fadein`, and an end point with `pt svgpop`. Work out the coordinates from the real values; never sketch a shape that doesn't match the data. Give each gradient a unique `id`.
+
+## Rings
+
+```html
+<div class="ring s2" style="--v:38"><svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="84"/><circle class="val" cx="100" cy="100" r="84" pathLength="100"/></svg>
+  <div class="c"><b><span class="count">38</span>%</b><span>Label</span></div></div>
+```
+
+## 2x2 matrix
+
+`.matrix` holds four `.q` quadrants (add `hot` to the winning one), two `.axis` labels and `.dotp` points placed with `left`/`top` in pixels. Mark yours with `dotp us`. Only plot positions the user can back up.
+
+## Stacked cards
+
+`.cstack` holds three `.card`s fanned with slight rotations. Keep each card's text short, because the cards overlap.
+
+## Texture
+
+Every slide has a light film grain. Set `--grain:0` in `:root` to turn it off, or raise it to about `.1` for a rougher look.

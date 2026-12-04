@@ -35,7 +35,7 @@ CHECK_JS = r"""
     return txt ? `${s} "${txt}"` : s;
   };
   for (const el of scene.querySelectorAll('*')) {
-    if (el.closest('.notes')) continue;
+    if (el.closest('.notes') || el.closest('.panel, .bleed')) continue;
     const st = getComputedStyle(el);
     if (st.display === 'none' || st.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect();
