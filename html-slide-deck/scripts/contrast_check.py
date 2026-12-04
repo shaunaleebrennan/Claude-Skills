@@ -2,7 +2,11 @@
 """Check the colour pairs a deck uses against WCAG AA.
 
 Usage:
-    python contrast_check.py path/to/deck.html
+    python contrast_check.py path/to/deck.html [--theme editorial]
+
+If the deck's <body> has a theme-NAME class, that style preset is checked
+automatically. Use --theme to check a preset in any file that contains it
+(e.g. assets/style-presets.css).
 
 White-on-colour pairs use the 3:1 large-text threshold: the numbers in
 section dots are bold and repeat a section name that is written out in
@@ -40,9 +44,15 @@ PAIRS = [
 ]
 
 
-def read_vars(html):
+def read_vars(html, theme=None):
     vars_ = {}
-    for block in re.findall(r":root\s*\{([^}]*)\}", html):
+    blocks = re.findall(r":root\s*\{([^}]*)\}", html)
+    if theme is None:
+        m = re.search(r'<body[^>]*class="[^"]*\btheme-(\w+)', html)
+        theme = m.group(1) if m else None
+    if theme:
+        blocks += re.findall(r"(?<![\w-])\.theme-%s\s*\{([^}]*)\}" % re.escape(theme), html)
+    for block in blocks:
         for name, val in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);?", block):
             vars_[name] = val.strip()
 
@@ -60,9 +70,15 @@ def colour(token, vars_):
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    theme = None
+    if "--theme" in args:
+        i = args.index("--theme"); theme = args[i + 1]; del args[i:i + 2]
+    if len(args) != 1:
         sys.exit(__doc__)
-    vars_ = read_vars(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+    vars_ = read_vars(pathlib.Path(args[0]).read_text(encoding="utf-8"), theme)
+    if theme:
+        print(f"Checking style preset: {theme}")
     fails = 0
     for fg, bg, target, where, adjust in PAIRS:
         f, b = colour(fg, vars_), colour(bg, vars_)

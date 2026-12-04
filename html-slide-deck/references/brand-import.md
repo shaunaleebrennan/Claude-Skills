@@ -54,8 +54,8 @@ The names in these systems vary. When a mapping is a guess, list it in your assu
 ## Applying the profile
 
 1. Set the `:root` variables using the mapping table in `brand/brand.md`. Keep a default for any field the brand doesn't define.
-2. Recolour the dark-slide glow if the brand isn't purple: change the `rgba(153,102,245,…)` in `.scene.dark::after` and the gradient in `.scene.violet` by adding overrides below `END ENGINE CSS`. Don't edit the engine itself.
-3. Recolour the highlighted-title gradient on dark slides (`.dark .hl`) with an override using two light shades of the primary colour.
+2. Recolour the atmosphere in the same `:root` block: `--glow` (the primary colour at about 35% opacity), `--glow-warm` (a secondary colour at about 20%), `--violet-a` and `--violet-b` (two deep shades for the gradient background), and `--hl-dark` (a gradient of two light shades of the primary colour, used for highlighted title words on dark slides). Set `--grid-line: transparent` if the brand is minimal and the grid feels busy.
+3. If the brand has a display or serif font for headings, set `--display` to it. Set `--font` and `--display` together, because `--display` doesn't follow later changes to `--font`.
 4. Fonts: if embedding is allowed, add `@font-face` rules with base64 `woff2` below `END ENGINE CSS` and put the brand font first in `--font`. Embed only the weights you use (500 and 600 cover titles and labels). Otherwise set `--font` to the font name plus the fallback.
 5. Logo: place it where the profile says, sized about 32–40px tall, in the top-right corner or the bottom of the opening slide. On every slide, keep it small enough not to compete with the title.
 6. Tone: follow the voice, spelling and word lists when writing copy.

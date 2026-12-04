@@ -1,5 +1,7 @@
 # Design system
 
+The template's default is the **Midnight** style. `assets/style-presets.css` also has **Editorial** and **Daylight**, which are offered when there's no brand.
+
 These are the defaults in `deck-template.html`. Everything is driven by the CSS variables in `:root`, so rebranding means editing that one block.
 
 ## Palette

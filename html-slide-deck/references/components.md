@@ -1,11 +1,13 @@
 # Components
 
+**Motion that's automatic:** timelines draw their line, bars wipe in, funnel levels open out, dot grids pop in, photos slowly zoom, highlighted title words on light slides get a marker sweep, and dark slides have a drifting glow. You don't need to add anything for these.
+
 The CSS for every component below is already in `deck-template.html`, so you only write markup. Put components inside `<div class="body">`. Spacing between cards is 22px through `.grid` and `.row`.
 
 ## Contents
 - Layout helpers
 - Cards (white and glass)
-- Stat card
+- Stat card (with count-up)
 - Chat and question bubbles
 - Comparison grid
 - Timeline
@@ -45,11 +47,13 @@ Glass card (dark and violet slides): the same markup with `class="glass"`.
 
 ```html
 <div class="card stat rise" style="--d:.16s">
-  <div class="num">42<small>%</small></div>
+  <div class="num"><span class="count">42</span><small>%</small></div>
   <div class="lbl">What the number means, in one line</div>
   <div class="src">Source: Report name, 2026</div>
 </div>
 ```
+
+The `count` span makes the number count up from zero when the slide opens (or when its build step appears). Write the final value as the text. Commas and decimals are kept, e.g. `<span class="count">1,250</span>` or `<span class="count">3.5</span>`. Use `data-delay="600"` (milliseconds) to start it later.
 
 Use `glass stat` on dark slides. Show three or four side by side in `.grid g3` or `g4`, or one huge stat next to a short explanation. For a number you don't have, use `<div class="num"><span class="ph">[N]</span></div>`.
 

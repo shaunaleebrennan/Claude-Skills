@@ -33,7 +33,21 @@ The prompt is still here for anyone who can't install skills.
 
 Then ask for something like: *"Build an HTML deck for our Q1 launch for the sales team, 10 slides, here are my notes…"*
 
-For best results, use Claude Opus with effort set to medium or higher.
+### Best results
+
+- **Model:** the most capable one you have. In Claude, that's Opus 5.5, or Fable 5.2 if you have access, on the highest effort or extended-thinking setting. Use Sonnet for small edits afterwards. Haiku isn't a good fit for whole decks.
+- **Code execution on**, so Claude can render the slides, look at them and run its checks.
+
+### No brand? Pick a style
+
+If you don't supply a brand, Claude shows your opening slides in three styles and recommends one:
+- **Midnight**: dark tech, with a glowing grid and purple accents
+- **Editorial**: warm paper, serif titles and a terracotta accent
+- **Daylight**: bright white and blue, with bold titles and soft cards
+
+### It moves
+
+Slides settle in, numbers count up, bars wipe in, timelines draw, and highlighted words get a marker sweep. Builds reveal points one click at a time. All of it switches off for people who prefer reduced motion, and PDFs always show the finished slide.
 
 ### Use your company's brand
 
@@ -51,6 +65,7 @@ Whichever you use, the skill checks colour contrast and adjusts any shade that w
 html-slide-deck/
 ├── SKILL.md                    workflow: brief → titles → build → check → deliver
 ├── assets/deck-template.html   deck engine, design system and sample slides
+├── assets/style-presets.css    Midnight, Editorial and Daylight styles
 ├── references/components.md    stat cards, timelines, comparison grids, personas…
 ├── references/design-system.md default palette and type
 ├── references/brand-import.md  using brand files and connected design systems
@@ -58,7 +73,8 @@ html-slide-deck/
 └── scripts/
     ├── check_deck.py           screenshots every slide and flags layout problems
     ├── contrast_check.py       checks colour contrast and suggests passing shades
-    └── extract_brand.py        reads colours, fonts and logo from a PowerPoint template
+    ├── extract_brand.py        reads colours, fonts and logo from a PowerPoint template
+    └── style_preview.py        shows your first slides in all three styles
 ```
 
 ### Rules the deck follows

@@ -17,6 +17,11 @@
   --p-bg:#f1eafe; --p-ink:#5b32b4; --t-bg:#e2f5ee; --t-ink:#1d6a56; --c-bg:#fdece4; --c-ink:#a8461f;
   --s1:var(--purple); --s2:var(--teal); --s3:var(--coral); --s4:var(--blue); --backup:var(--coral);
   --font:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --display:var(--font);
+  --glow:rgba(153,102,245,.38); --glow-warm:rgba(233,120,79,.22);
+  --violet-a:#1a1538; --violet-b:#251a4f;
+  --hl-dark:linear-gradient(90deg,#d9c8ff,#b08cff);
+  --grid-line:rgba(255,255,255,.06);
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -31,6 +36,7 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
 .scene{position:absolute;inset:0;padding:64px 96px 60px;display:flex;flex-direction:column;
   opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s linear .45s;overflow:hidden}
 .scene.active{opacity:1;visibility:visible;transition:opacity .45s var(--ease),visibility 0s}
+.scene{font-family:var(--font);color:var(--ink)}
 .scene>*{position:relative;z-index:1}
 .notes{display:none}
 
@@ -39,23 +45,23 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
 .scene.white{background:#fff}
 .scene.warm{background:var(--warm)}
 .scene.dark,.scene.violet{background:var(--night);color:#fff}
-.scene.violet{background:linear-gradient(160deg,#1a1538,#251a4f)}
+.scene.violet{background:linear-gradient(160deg,var(--violet-a),var(--violet-b))}
 .scene.dark::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
   background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 30% 40%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 30% 40%,#000 10%,transparent 70%)}
 .scene.dark::after,.scene.violet::after{content:"";position:absolute;z-index:0;pointer-events:none;width:900px;height:900px;right:-300px;top:-260px;
-  background:radial-gradient(circle,rgba(153,102,245,.38),transparent 62%)}
-.scene.violet::after{background:radial-gradient(circle,rgba(233,120,79,.22),transparent 60%);left:-300px;right:auto;top:auto;bottom:-420px}
+  background:radial-gradient(circle,var(--glow),transparent 62%)}
+.scene.violet::after{background:radial-gradient(circle,var(--glow-warm),transparent 60%);left:-300px;right:auto;top:auto;bottom:-420px}
 
 /* Type */
 .kicker{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
 .dark .kicker,.violet .kicker{color:rgba(255,255,255,.62)}
 .sec{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:700;letter-spacing:0;color:#fff;background:var(--s1)}
 .sec.s2{background:var(--s2)}.sec.s3{background:var(--s3)}.sec.s4{background:var(--s4)}.sec.bk{background:var(--backup)}
-.title{font-size:64px;font-weight:500;letter-spacing:-.045em;line-height:1.02;text-wrap:balance;max-width:1240px}
+.title{font-family:var(--display);font-size:64px;font-weight:500;letter-spacing:-.045em;line-height:1.02;text-wrap:balance;max-width:1240px}
 .title.xl{font-size:96px;max-width:1300px}
 .hl{color:var(--deep)}
-.dark .hl,.violet .hl{background:linear-gradient(90deg,#d9c8ff,#b08cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dark .hl,.violet .hl{background:var(--hl-dark);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{font-size:24px;line-height:1.4;color:var(--muted);max-width:66ch;margin-top:22px;text-wrap:pretty}
 .dark .lead,.violet .lead{color:rgba(255,255,255,.72)}
 .body{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:36px;min-height:0}
@@ -91,7 +97,7 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
 .bubble.me .lbl{color:rgba(255,255,255,.75)}
 
 /* Stat card */
-.stat .num{font-size:104px;font-weight:500;letter-spacing:-.06em;line-height:.95}
+.stat .num{font-family:var(--display);font-size:104px;font-weight:500;letter-spacing:-.06em;line-height:.95}
 .stat .num small{font-size:.45em;letter-spacing:-.02em}
 .stat .lbl{font-size:20px;color:var(--muted);margin-top:12px;line-height:1.35}
 .glass.stat .lbl{color:rgba(255,255,255,.72)}
@@ -204,8 +210,31 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
 .notes-panel h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
 .notes-panel p{margin-bottom:12px}
 
+/* Motion: automatic on every slide. Base styles are the final state, so
+   reduced motion and print always show the finished slide. */
+.scene{transform:scale(1.012);transition:opacity .45s var(--ease),visibility 0s linear .45s,transform .7s var(--ease)}
+.scene.active{transform:none;transition:opacity .45s var(--ease),visibility 0s,transform .7s var(--ease)}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(-70px,50px)}}
+.scene.active.dark::after,.scene.active.violet::after{animation:drift 16s ease-in-out infinite alternate}
+@keyframes mark{from{background-size:0% .3em}}
+.scene:is(.light,.white,.warm) .title .hl{background:linear-gradient(var(--lavbg),var(--lavbg)) no-repeat 0 86%/100% .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.scene.active:is(.light,.white,.warm) .title .hl{animation:mark .9s var(--ease) .55s both}
+@keyframes grow-x{from{transform:scaleX(0)}}
+.timeline::before{transform-origin:left center}
+.scene.active .timeline::before{animation:grow-x 1.2s var(--ease) .25s both}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0 round 12px)}}
+.scene.active .bar .fill{animation:wipe 1.1s var(--ease) both;animation-delay:calc(.35s + var(--i,0) * .15s)}
+@keyframes open-x{from{clip-path:inset(0 50% 0 50% round 16px);opacity:.4}}
+.scene.active .funnel .lvl{animation:open-x .8s var(--ease) both;animation-delay:calc(.3s + var(--i,0) * .12s)}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+.scene.active .dots i.on{animation:pop .45s var(--ease) both;animation-delay:calc(.3s + var(--i,0) * 14ms)}
+@keyframes kb{from{transform:scale(1.08)}}
+.scene.active .media img{animation:kb 12s ease-out both}
+.count{font-variant-numeric:tabular-nums}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
+  .scene{transform:none}
 }
 
 /* Print / export: one slide per page, every build visible */
@@ -215,7 +244,7 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
   .board{position:static;transform:none!important;height:auto;overflow:visible}
   .scene{position:relative;height:900px;opacity:1!important;visibility:visible!important;break-after:page;page-break-after:always}
   .scene [data-step]{opacity:1!important;transform:none!important}
-  .scene .rise{animation:none!important}
+  .scene,.scene *,.scene::before,.scene::after{animation:none!important;transform:none}
   .navbar,.notes-panel{display:none!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -297,7 +326,21 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
   </div>
 </section>
 
-<!-- 5 · Who it's for: persona cards -->
+<!-- 5 · Stats with count-up -->
+<section class="scene light" data-label="What's included">
+  <div class="kicker rise"><span class="sec s3">3</span>How it works · What's included</div>
+  <h2 class="title rise" style="--d:.08s">Everything you need is <span class="hl">already in the file.</span></h2>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card stat rise" style="--d:.16s"><div class="num"><span class="count">12</span></div><div class="lbl">Visual components ready to use, from stat cards to persona cards</div><div class="src">See references/components.md</div></div>
+      <div class="card stat rise" style="--d:.24s"><div class="num"><span class="count">3</span></div><div class="lbl">Built-in styles to choose from when you don't have a brand to hand</div><div class="src">Midnight, Editorial and Daylight</div></div>
+      <div class="card stat rise" style="--d:.32s"><div class="num">0</div><div class="lbl">External files. One HTML file you can email, host or open offline</div><div class="src">No libraries, fonts or CDNs</div></div>
+    </div>
+  </div>
+  <div class="notes"><p>The numbers count up when the slide opens. Wrap any number in a span with the class "count".</p></div>
+</section>
+
+<!-- 6 · Who it's for: persona cards -->
 <section class="scene white" data-label="Who it's for">
   <div class="kicker rise"><span class="sec s3">3</span>Who it's for</div>
   <h2 class="title rise" style="--d:.08s">Anyone who tells the story <span class="hl">but doesn't design the slides.</span></h2>
@@ -313,7 +356,7 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
   </div>
 </section>
 
-<!-- 6 · Takeaways -->
+<!-- 7 · Takeaways -->
 <section class="scene violet" data-label="Takeaways">
   <div class="kicker rise"><span class="sec s4">4</span>Takeaways</div>
   <h2 class="title rise" style="--d:.08s">Write the story first. <span class="hl">Format it last.</span></h2>
@@ -326,7 +369,7 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
   </div>
 </section>
 
-<!-- 7 · Backup: controls -->
+<!-- 8 · Backup: controls -->
 <section class="scene light" data-label="Controls" data-backup>
   <div class="kicker rise"><span class="sec bk">B</span>Backup · Presenting</div>
   <h2 class="title rise" style="--d:.08s">Everything runs from <span class="hl">the keyboard.</span></h2>
@@ -371,9 +414,45 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
     board.style.transform = `translate(-50%,-50%) scale(${k})`;
   }
 
-  function applySteps() {
+  // Stagger index for dots, bars and funnel levels
+  board.querySelectorAll('.dots, .bars, .funnel').forEach(g => {
+    let n = 0;
+    [...g.children].forEach(c => { if (!g.classList.contains('dots') || c.classList.contains('on')) c.style.setProperty('--i', n++); });
+  });
+
+  // Count-up numbers: <span class="count">42</span>. The text is the final value.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(el) {
+    if (reduce || document.body.classList.contains('all')) return;
+    if (el._final === undefined) el._final = el.textContent;
+    const final = el._final, m = final.match(/-?[\d,]*\.?\d+/);
+    if (!m) return;
+    const to = parseFloat(m[0].replace(/,/g, '')), dec = (m[0].split('.')[1] || '').length, comma = m[0].includes(',');
+    const pre = final.slice(0, m.index), post = final.slice(m.index + m[0].length);
+    const fmt = v => pre + (comma ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + post;
+    const t0 = performance.now() + (parseFloat(el.dataset.delay) || 300), dur = 1300;
+    cancelAnimationFrame(el._raf);
+    el.textContent = fmt(0);
+    const tick = now => {
+      const p = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = p < 1 ? fmt(to * e) : final;
+      if (p < 1) el._raf = requestAnimationFrame(tick);
+    };
+    el._raf = requestAnimationFrame(tick);
+  }
+  function finishCounts() {
+    board.querySelectorAll('.count').forEach(el => { cancelAnimationFrame(el._raf); if (el._final !== undefined) el.textContent = el._final; });
+  }
+  addEventListener('beforeprint', finishCounts);
+
+  function applySteps(fresh) {
     const s = scenes[cur];
-    s.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= step));
+    s.querySelectorAll('[data-step]').forEach(e => {
+      const on = +e.dataset.step <= step;
+      if (on && !e.classList.contains('on')) e.querySelectorAll('.count').forEach(countUp);
+      e.classList.toggle('on', on);
+    });
+    if (fresh) s.querySelectorAll('.count').forEach(el => { if (!el.closest('[data-step]')) countUp(el); });
   }
 
   function go(i, st = 0) {
@@ -384,8 +463,11 @@ body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased
       s.setAttribute('aria-hidden', on ? 'false' : 'true');
       if (on) s.removeAttribute('inert'); else s.setAttribute('inert', '');
     });
+    const fresh = i !== cur || !scenes[i]._seen;
+    scenes[i]._seen = true;
+    if (fresh) finishCounts();
     cur = i; step = Math.max(0, Math.min(st, scenes[i].steps));
-    applySteps(); renderNav(); renderNotes();
+    applySteps(fresh); renderNav(); renderNotes();
     const h = '#' + (i + 1);
     if (location.hash !== h) history.replaceState(null, '', h);
   }

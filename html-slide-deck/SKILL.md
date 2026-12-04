@@ -7,6 +7,13 @@ description: Build an animated, presentation-ready slide deck as one self-contai
 
 AI has learned from millions of web pages, so HTML and CSS come naturally to it, and the browser takes care of the layout. Native slide formats make it place every box by hand without seeing the result, which is why AI-built slides often end up slightly off. This skill builds the deck in HTML, where the result can be checked and fixed properly.
 
+## Best results
+
+- **Model.** Build the deck with the most capable model you have: Claude Opus 5.5, or Claude Fable 5.2 if you have access to it. For the first build, use the highest effort or extended-thinking setting your app offers. Claude Sonnet 5.5 is fine for edits to a finished deck. Claude Haiku is built for speed, not layout judgement, so it's not a good fit for a whole deck. When newer models come out, use the newest Opus-class model or higher.
+- **Code execution on.** With it, Claude can render the slides, look at them and run the checks. Without it, the checks are done by reading the code.
+
+If you're running on a small, fast model, tell the user once that a larger model will give a noticeably better deck, then do your best.
+
 ## What's in this skill
 
 | File | Use it for |
@@ -14,11 +21,13 @@ AI has learned from millions of web pages, so HTML and CSS come naturally to it,
 | `assets/deck-template.html` | The starting file. It holds the deck engine (scaling, transitions, builds, nav bar, notes, deep links, print mode) and the design system, plus seven sample slides. Copy it and replace the sample slides. |
 | `references/components.md` | Markup for every visual device: stat cards, chat bubbles, comparison grids, timelines, persona cards, dot grids, bars, funnels, logo walls. Read it before writing slides. |
 | `references/design-system.md` | The default palette, type scale and backgrounds. |
+| `assets/style-presets.css` | Three ready-made styles (Midnight, Editorial, Daylight) for when there's no brand. |
 | `brand/brand.md` | The company's brand profile (colours, fonts, logo, tone). Used on every deck once its `status` is `custom`. |
 | `references/brand-import.md` | How to turn uploaded brand files (PowerPoint template, guidelines PDF, website, screenshot) or a connected design system into a brand profile, and how to apply it. |
 | `scripts/check_deck.py` | Screenshots every slide at 1600x900 and reports overflow, clipped text and text under 13px. |
 | `scripts/contrast_check.py` | Checks every text and background colour pair in the deck and suggests shades that pass. |
 | `scripts/extract_brand.py` | Reads the theme colours, fonts and logo of a .pptx or .potx template. |
+| `scripts/style_preview.py` | Shows the first slides of a deck in all three styles, so the user can choose. |
 
 The engine is already written and tested. Rewriting it from scratch each time is where bugs creep in, so leave it alone and spend the effort on the story and the slides.
 
@@ -39,9 +48,20 @@ If the audience, the goal or the content is missing, ask up to five short questi
 1. Brand details or files the user gives in the conversation (a PowerPoint template, brand guidelines, a website, a logo, hex codes). Read `references/brand-import.md`.
 2. `brand/brand.md`, if its `status` is `custom`.
 3. A design system the user points to in a connected tool (`references/brand-import.md` again).
-4. The default palette. Say at the end that you used it.
+4. No brand at all: offer three styles (below).
 
 When the brand comes from files or a connected tool and the user is around to answer, show them one brand preview slide and get a yes before building the whole deck. A wrong colour is cheap to fix on one slide and tedious to fix on fifteen.
+
+**No brand? Offer three styles.** `assets/style-presets.css` has three looks:
+- **Midnight**: dark tech, with a night grid, a purple glow and a crisp sans. Suits AI, product launches and keynotes.
+- **Editorial**: warm paper and charcoal, serif titles and a terracotta accent. Suits strategy, board updates and narrative.
+- **Daylight**: bright white and blue, bold sans titles and soft rounded cards. Suits internal comms, enablement and customer-facing decks.
+
+If the user is around, build the opening slide and one content slide first. Run `python scripts/style_preview.py deck.html style-preview.html` (or copy those two slides three times by hand, adding `theme-midnight`, `theme-editorial` and `theme-daylight` to each scene's class list, with the preset CSS pasted in). Show them the preview, say which style you'd pick for their audience and why, and let them choose. They can also describe a different look.
+
+If nobody is around to answer, pick the best fit for the audience, say which you chose, and mention the other two.
+
+To apply the chosen style, paste only that preset's block (between its `PRESET` and `END PRESET` markers) below `END ENGINE CSS`, and add its class to the body: `<body class="theme-editorial">`.
 
 ### 2. Write the titles before anything else
 
@@ -77,6 +97,33 @@ Draft the slide titles as a list first, because the titles are the story.
 - **Rise-in**: add `rise` with `style="--d:.08s"`, increasing by about .06 to .08s per element.
 - **Builds**: put `data-step="1"`, `"2"` and so on on elements that should appear one click at a time. Don't put `rise` and `data-step` on the same element.
 - **The first slide** uses `<h1 class="title xl">`. All other slides use `<h2 class="title">`.
+
+### Motion
+
+The engine animates a lot by itself:
+- slides cross-fade with a slight settle
+- dark slides have a slow, drifting glow
+- highlighted title phrases on light slides get a marker sweep
+- timelines draw their line
+- bars wipe in, funnel levels open out and dot grids pop in one by one
+- photos slowly zoom
+- numbers wrapped in `<span class="count">42</span>` count up when the slide opens
+
+Your job is choosing the motion that serves each slide's message:
+- **Give every slide one motion moment that carries the point**: the number counting up, the comparison building row by row, the before/after bars racing.
+- **Use builds (`data-step`)** when the presenter should control the reveal: comparisons, a problem before its answer, steps in a process.
+- **Use the rise stagger** on everything else, so the eye follows the reading order: kicker, title, lead, visual.
+- **Don't animate for decoration.** Leave out spinning or bouncing elements and slide-specific animations the engine doesn't already provide. Calm motion reads as confident.
+
+Every animation shows its final state under reduced motion and in print, so nothing is lost when it's off.
+
+### Design bar
+
+Aim for a deck that looks designed, not templated:
+- **One focal point per slide**, with big contrasts in scale: a 104px number next to 18px text, or a 96px opening title.
+- **Vary the layouts.** Don't use the same three-card grid more than twice in a row. Mix stat rows, a visual beside text, full-width comparisons, timelines and bubbles.
+- **Leave generous space.** If a slide feels full, split it into two slides or move detail into the speaker notes.
+- **Alternate dark and light backgrounds**, and use the violet background once or twice for turning points and takeaways.
 
 ### 4. Facts and placeholders
 

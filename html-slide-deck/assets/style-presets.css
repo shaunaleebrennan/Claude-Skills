@@ -1,0 +1,78 @@
+/* =====================================================================
+   STYLE PRESETS
+   Three ready-made looks for when no brand is supplied.
+   Use: paste ONE preset block below END ENGINE CSS in the deck and add
+   its class to <body>, e.g. <body class="theme-editorial">.
+   For a style preview, paste all three and put the class on each scene
+   instead (scripts/style_preview.py does this for you).
+   Each block sets --font and --display explicitly, because a value
+   defined on :root doesn't follow a font change made on <body>.
+   ===================================================================== */
+
+/* ---------- PRESET: midnight ----------
+   Dark tech look. Night backgrounds with a faint grid and purple glow,
+   cream light slides, purple accents, crisp sans throughout.
+   Fits: AI, product launches, technical audiences, keynotes. */
+.theme-midnight{
+  --night:#0b0a1a; --ink:#100f22; --muted:#5f5a6c; --line:#e5def0;
+  --purple:#9966f5; --deep:#6c3fc4; --lav:#c9b3ff; --lavbg:#efe7fd;
+  --cream:#fbf9f5; --warm:#fff6f0; --coral:#e06a40; --teal:#2fa58c; --blue:#3f6df2;
+  --p-bg:#f1eafe; --p-ink:#5b32b4; --t-bg:#e2f5ee; --t-ink:#1d6a56; --c-bg:#fdece4; --c-ink:#a8461f;
+  --s1:var(--purple); --s2:var(--teal); --s3:var(--coral); --s4:var(--blue); --backup:var(--coral);
+  --font:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --display:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --glow:rgba(153,102,245,.38); --glow-warm:rgba(233,120,79,.22);
+  --violet-a:#1a1538; --violet-b:#251a4f;
+  --hl-dark:linear-gradient(90deg,#d9c8ff,#b08cff);
+  --grid-line:rgba(255,255,255,.06);
+}
+/* ---------- END PRESET: midnight ---------- */
+
+/* ---------- PRESET: editorial ----------
+   Warm paper and charcoal, a serif for titles and big numbers, one
+   terracotta accent, sharper corners, no grid. Reads like a printed report.
+   Fits: strategy, board and investor updates, narrative and thought leadership. */
+.theme-editorial{
+  --night:#1d1b18; --ink:#1d1b18; --muted:#655e54; --line:#e4dccf;
+  --purple:#c2410c; --deep:#9a3412; --lav:#f2b48f; --lavbg:#f9e7da;
+  --cream:#f5efe4; --warm:#ede3d2; --coral:#a3392a; --teal:#3d6b50; --blue:#2f4d6b;
+  --p-bg:#f9e7da; --p-ink:#9a3412; --t-bg:#e2ebe3; --t-ink:#2c5039; --c-bg:#f5dfd9; --c-ink:#8a2c1f;
+  --s1:var(--purple); --s2:var(--teal); --s3:var(--coral); --s4:var(--blue); --backup:var(--coral);
+  --font:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --glow:rgba(194,65,12,.14); --glow-warm:rgba(194,65,12,.16);
+  --violet-a:#26221d; --violet-b:#3a2a1f;
+  --hl-dark:linear-gradient(90deg,#f6c7a8,#f2b48f);
+  --grid-line:transparent;
+}
+:is(.theme-editorial .scene,.scene.theme-editorial) .title{font-weight:400;letter-spacing:-.025em;line-height:1.06}
+:is(.theme-editorial .scene,.scene.theme-editorial) .stat .num{font-weight:400;letter-spacing:-.03em}
+:is(.theme-editorial .scene,.scene.theme-editorial) :is(.card,.persona,.compare,.logos .tile){border-radius:8px;box-shadow:0 0 0 1px var(--line),0 10px 30px -22px rgba(40,30,20,.25)}
+:is(.theme-editorial .scene,.scene.theme-editorial) .glass{border-radius:8px}
+:is(.theme-editorial .scene,.scene.theme-editorial) :is(.tag,.chip){border-radius:4px}
+:is(.theme-editorial .scene,.scene.theme-editorial) .bubble{border-radius:10px 10px 10px 2px}
+:is(.theme-editorial .scene,.scene.theme-editorial) .bubble.me{border-radius:10px 10px 2px 10px}
+/* ---------- END PRESET: editorial ---------- */
+
+/* ---------- PRESET: daylight ----------
+   Bright and friendly. White and pale-blue slides do most of the work,
+   with deep navy for the dark slides, blue accents, bolder sans titles
+   and soft rounded cards.
+   Fits: internal comms, enablement and training, customer-facing, all-hands. */
+.theme-daylight{
+  --night:#0e2a47; --ink:#0f172a; --muted:#51607a; --line:#dce4ee;
+  --purple:#2563eb; --deep:#1d4ed8; --lav:#9cc3ff; --lavbg:#e7effd;
+  --cream:#ffffff; --warm:#f2f6fb; --coral:#d9480f; --teal:#0e8f6b; --blue:#7c3aed;
+  --p-bg:#e7effd; --p-ink:#1d4ed8; --t-bg:#dff3ec; --t-ink:#0b6b50; --c-bg:#fde8df; --c-ink:#a3360b;
+  --s1:var(--purple); --s2:var(--teal); --s3:var(--coral); --s4:var(--blue); --backup:var(--coral);
+  --font:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --display:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --glow:rgba(56,132,255,.35); --glow-warm:rgba(14,143,107,.22);
+  --violet-a:#0e2a47; --violet-b:#123b66;
+  --hl-dark:linear-gradient(90deg,#cfe1ff,#9cc3ff);
+  --grid-line:rgba(255,255,255,.05);
+}
+:is(.theme-daylight .scene,.scene.theme-daylight) .title{font-weight:600;letter-spacing:-.035em}
+:is(.theme-daylight .scene,.scene.theme-daylight) :is(.card,.persona,.compare){border-radius:18px;box-shadow:0 0 0 1px #e3e9f2,0 18px 40px -24px rgba(15,40,80,.28)}
+:is(.theme-daylight .scene,.scene.theme-daylight) .glass{border-radius:18px}
+/* ---------- END PRESET: daylight ---------- */

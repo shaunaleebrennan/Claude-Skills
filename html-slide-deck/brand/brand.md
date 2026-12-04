@@ -62,6 +62,8 @@ imagery:                 # optional, e.g. "Real customer photos only. No stock i
 | positive | `--teal`, `--s2` |
 | negative | `--coral`, `--s3`, `--backup` |
 | extra | `--blue`, `--s4` |
-| fonts | `--font` |
+| fonts: body | `--font` |
+| fonts: heading | `--display` |
+| (derived from primary) | `--glow`, `--hl-dark`; dark gradient `--violet-a`, `--violet-b` |
 
 Leave a field empty to keep the default for that variable.
