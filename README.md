@@ -16,7 +16,7 @@ So I build decks in HTML first. You get one self-contained file with click-by-cl
 |---|---|
 | Build HTML decks in Claude whenever you ask | **The skill:** [`html-slide-deck/`](html-slide-deck/) |
 | Do it once, or in another AI tool | **The prompt:** [`prompts/html-deck.md`](prompts/html-deck.md) |
-| Turn a finished HTML deck into PowerPoint, Google Slides or Claude Slides | **The conversion prompt:** [`prompts/convert-html-deck-to-slides.md`](prompts/convert-html-deck-to-slides.md) |
+| Turn a finished HTML deck into PowerPoint or Google Slides, with layered images for visuals and editable text | **The conversion prompt:** [`prompts/convert-html-deck-to-slides.md`](prompts/convert-html-deck-to-slides.md) |
 
 ### Why a skill and not just the prompt?
 
@@ -35,6 +35,16 @@ Then ask for something like: *"Build an HTML deck for our Q1 launch for the sale
 
 For best results, use Claude Opus with effort set to medium or higher.
 
+### Use your company's brand
+
+Three ways, and the deck uses the first one that applies:
+
+1. **Attach it when you ask.** A PowerPoint template is the best source (Claude reads the exact theme colours, fonts and logo), but a brand-guidelines PDF, your website, a logo or a list of hex codes all work. Claude shows you one preview slide to confirm before building the rest.
+2. **Set it once for your team.** Fill in [`html-slide-deck/brand/brand.md`](html-slide-deck/brand/brand.md) with your colours, fonts, logo and tone in your own copy of the skill, and every deck comes out on-brand. If your brand details are confidential, keep that copy in a private fork, not a public repo.
+3. **Point to a connected design system**, for example Figma variables or a design-tokens file.
+
+Whichever you use, the skill checks colour contrast and adjusts any shade that would be hard to read, and tells you what it changed.
+
 ### What's in the skill
 
 ```
@@ -42,8 +52,13 @@ html-slide-deck/
 ├── SKILL.md                    workflow: brief → titles → build → check → deliver
 ├── assets/deck-template.html   deck engine, design system and sample slides
 ├── references/components.md    stat cards, timelines, comparison grids, personas…
-├── references/design-system.md palette, type, and how to rebrand
-└── scripts/check_deck.py       screenshots every slide and flags layout problems
+├── references/design-system.md default palette and type
+├── references/brand-import.md  using brand files and connected design systems
+├── brand/brand.md              your company's brand profile (fill in once)
+└── scripts/
+    ├── check_deck.py           screenshots every slide and flags layout problems
+    ├── contrast_check.py       checks colour contrast and suggests passing shades
+    └── extract_brand.py        reads colours, fonts and logo from a PowerPoint template
 ```
 
 ### Rules the deck follows
@@ -51,4 +66,5 @@ html-slide-deck/
 - One message per slide, and the title is the message.
 - Only facts you supply. Missing numbers become highlighted placeholders, never invented statistics.
 - Every slide gets a real visual device, not just bullets.
+- On-brand: your colours, fonts, logo and tone, from a brand file or files you attach.
 - Accessible: reduced-motion support, slide labels for screen readers, contrast-checked colours.

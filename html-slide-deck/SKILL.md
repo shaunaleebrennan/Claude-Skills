@@ -13,8 +13,12 @@ AI has learned from millions of web pages, so HTML and CSS come naturally to it,
 |---|---|
 | `assets/deck-template.html` | The starting file. It holds the deck engine (scaling, transitions, builds, nav bar, notes, deep links, print mode) and the design system, plus seven sample slides. Copy it and replace the sample slides. |
 | `references/components.md` | Markup for every visual device: stat cards, chat bubbles, comparison grids, timelines, persona cards, dot grids, bars, funnels, logo walls. Read it before writing slides. |
-| `references/design-system.md` | Palette, type scale, backgrounds and how to rebrand. Read it when the user gives brand colours or fonts. |
+| `references/design-system.md` | The default palette, type scale and backgrounds. |
+| `brand/brand.md` | The company's brand profile (colours, fonts, logo, tone). Used on every deck once its `status` is `custom`. |
+| `references/brand-import.md` | How to turn uploaded brand files (PowerPoint template, guidelines PDF, website, screenshot) or a connected design system into a brand profile, and how to apply it. |
 | `scripts/check_deck.py` | Screenshots every slide at 1600x900 and reports overflow, clipped text and text under 13px. |
+| `scripts/contrast_check.py` | Checks every text and background colour pair in the deck and suggests shades that pass. |
+| `scripts/extract_brand.py` | Reads the theme colours, fonts and logo of a .pptx or .potx template. |
 
 The engine is already written and tested. Rewriting it from scratch each time is where bugs creep in, so leave it alone and spend the effort on the story and the slides.
 
@@ -26,10 +30,18 @@ You need five things:
 - topic and audience
 - what the audience should do afterwards
 - length (number of slides or minutes)
-- brand (colours, logo, tone), or permission to use the default palette
+- the brand (see below)
 - the content: facts, data, sources, quotes, customer names
 
-If the audience, the goal or the content is missing, ask up to five short questions in one message. Otherwise build straight away. If no brand is given, use the default palette and say so at the end.
+If the audience, the goal or the content is missing, ask up to five short questions in one message. Otherwise build straight away.
+
+**Choosing the brand.** Use the first of these that applies:
+1. Brand details or files the user gives in the conversation (a PowerPoint template, brand guidelines, a website, a logo, hex codes). Read `references/brand-import.md`.
+2. `brand/brand.md`, if its `status` is `custom`.
+3. A design system the user points to in a connected tool (`references/brand-import.md` again).
+4. The default palette. Say at the end that you used it.
+
+When the brand comes from files or a connected tool and the user is around to answer, show them one brand preview slide and get a yes before building the whole deck. A wrong colour is cheap to fix on one slide and tedious to fix on fifteen.
 
 ### 2. Write the titles before anything else
 
@@ -44,7 +56,7 @@ Draft the slide titles as a list first, because the titles are the story.
 ### 3. Build
 
 1. Copy `assets/deck-template.html` to the output location and give it a sensible file name.
-2. Keep everything above `END ENGINE CSS` and the whole `<script>` exactly as they are. To rebrand, change only the `:root` variables. Put any deck-specific CSS below the `END ENGINE CSS` line.
+2. Keep everything above `END ENGINE CSS` and the whole `<script>` exactly as they are. Apply the brand with a `:root { … }` block of overrides placed below the `END ENGINE CSS` line, along with any other deck-specific CSS. The mapping is in `brand/brand.md`.
 3. Replace everything between `SCENES` and `END SCENES` with the new slides. Each slide follows this pattern:
 
 ```html
@@ -92,7 +104,7 @@ Checking is where HTML beats native slides, so actually do it.
 python scripts/check_deck.py path/to/deck.html --out deck-check
 ```
 
-Fix every reported issue and run it again until it's clean. Then **look at the screenshots** yourself, because the script can't see everything: overlapping cards, awkward title line breaks, a slide that looks empty or crowded, weak contrast, inconsistent title positions.
+Fix every reported issue and run it again until it's clean. If you applied a brand, also run `python scripts/contrast_check.py path/to/deck.html` and use the shades it suggests for any pair that fails. Tell the user which colours you adjusted. Then **look at the screenshots** yourself, because the script can't see everything: overlapping cards, awkward title line breaks, a slide that looks empty or crowded, weak contrast, inconsistent title positions.
 
 **If you can't run code**, check by reading the file: titles no longer than about two lines at 64px, at most about four cards in a row, no fixed heights on text containers, and text inside cards kept short.
 
@@ -104,4 +116,5 @@ In Claude.ai, publish the file as an artifact. Elsewhere, save the `.html` file 
 - assumptions you made
 - placeholders they need to fill in
 - any claim you couldn't source
+- if the brand came from files or a connected tool, the filled-in brand profile in the `brand/brand.md` format, so they can save it into their copy of the skill and skip the uploads next time
 - one line on controls: click, → or Space to advance, ← to go back, 1–9 and 0 to jump, A shows every build, F goes full screen, N opens notes, and Print saves a PDF with one slide per page.

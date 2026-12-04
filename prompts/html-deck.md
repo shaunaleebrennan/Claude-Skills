@@ -41,7 +41,7 @@ Use only facts I give you. Never invent statistics, quotes or customer names. If
 ## 3. Design system (default; replace it with my brand if I gave one)
 
 Palette (CSS variables):
---night #0b0a1a, --ink #100f22, --muted #5f5a6c, --line #e5def0, --purple #9966f5, --deep #6c3fc4, --lav #c9b3ff, --lavbg #efe7fd, --cream #fbf9f5, --warm #fff6f0, --coral #e9784f, --teal #2fa58c, --blue #3f6df2
+--night #0b0a1a, --ink #100f22, --muted #5f5a6c, --line #e5def0, --purple #9966f5, --deep #6c3fc4, --lav #c9b3ff, --lavbg #efe7fd, --cream #fbf9f5, --warm #fff6f0, --coral #e06a40, --teal #2fa58c, --blue #3f6df2
 
 Semantic pairs for tags and cards: purple (#f1eafe bg, #5b32b4 ink), teal (#e2f5ee, #1d6a56), coral (#fdece4, #a8461f).
 

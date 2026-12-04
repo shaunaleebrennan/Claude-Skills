@@ -16,7 +16,7 @@ These are the defaults in `deck-template.html`. Everything is driven by the CSS 
 | `--lavbg` | #efe7fd | Tinted bands and chips |
 | `--cream` | #fbf9f5 | Light slide background |
 | `--warm` | #fff6f0 | Warm light slide background |
-| `--coral` | #e9784f | Section 3, backup slides, "challenge" |
+| `--coral` | #e06a40 | Section 3, backup slides, "challenge" |
 | `--teal` | #2fa58c | Section 2, "after", positive |
 | `--blue` | #3f6df2 | Section 4 |
 
@@ -48,8 +48,4 @@ Alternate dark and light so the audience can feel the sections change.
 
 ## Rebranding
 
-1. Map the brand's colours onto the variables. The main brand colour goes on `--purple`, a darker shade of it on `--deep`, and a light tint on `--lav` and `--lavbg`. Keep teal and coral for positive and negative unless the brand has its own.
-2. Update the matching semantic pairs (`--p-bg`/`--p-ink` and so on) so tags stay legible.
-3. Check contrast. Body text needs at least 4.5:1 against its background, and large titles at least 3:1. Pale brand colours usually fail as text on cream, so use the darker shade for `.hl`.
-4. Brand font: only if the user provides the font file and allows embedding. Embed it as a base64 `@font-face` below `END ENGINE CSS` and put it first in `--font`. Fonts add file size, so embed one or two weights at most.
-5. Logo: embed it as an inline SVG or base64 image, usually on the opening slide only.
+Don't edit these defaults in the template. Apply a brand with a `:root` override block below `END ENGINE CSS`, following `brand/brand.md` (the field-to-variable mapping) and `references/brand-import.md` (getting the brand out of files or connected tools, fonts, logos, the preview slide and the contrast check).
